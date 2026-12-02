@@ -4,9 +4,13 @@ Sistema de gestão de oficina: clientes, veículos, ordens de serviço, peças, 
 MySQL 8.0+ com regras de negócio no banco (constraints, views, procedures, funções, triggers e transações) e backend de terminal em Python.
 
 ## Equipe
-| Nome | Matrícula | E-mail |
-|---|---|---|
-| (preencher) | | |
+| Nome | E-mail |
+|---|---|
+| Davi da Silva Santos | davisantos15701@gmail.com | 
+| Gerson Silva Aguiar  | gersonaguiar.tech@gmail.com | 
+| João Carlos Araujo de Carvalho Filho | jcaraujocarvalhofilho@gmail.com | 
+| João Gabriel Ferreira de Paiva  | paivaj638@gmail.com | 
+| Julio Nogueira Souza Ribeiro   | julionog26@gmail.com | 
 
 ## DER
 ```mermaid

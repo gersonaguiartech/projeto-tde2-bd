@@ -1,22 +1,28 @@
-"""Módulo de conexão reutilizável + tradução de erros do MySQL."""
+
+"""Gerencia conexões com o MySQL e converte erros em mensagens amigáveis."""
+
 import os
 from contextlib import contextmanager
 
 import mysql.connector
-from mysql.connector import Error
 from dotenv import load_dotenv
+from mysql.connector import Error
+
 
 load_dotenv()
 
 
 def _config() -> dict:
-    return {
+    """Retorna as configurações de acesso ao banco de dados."""
+    configuracoes = {
         "host": os.getenv("DB_HOST", "localhost"),
         "port": int(os.getenv("DB_PORT", "3306")),
         "database": os.getenv("DB_NAME", "oficina"),
         "user": os.getenv("DB_USER"),
         "password": os.getenv("DB_PASSWORD"),
     }
+
+    return configuracoes
 
 
 MENSAGENS = {
@@ -33,19 +39,29 @@ MENSAGENS = {
 
 
 def mensagem_amigavel(erro: Error) -> str:
-    """Mensagens de SIGNAL (regras de negócio) já vêm legíveis do banco."""
+    """Retorna uma descrição compreensível para os erros do MySQL."""
+
     if erro.errno == 1644:
         return erro.msg
-    return MENSAGENS.get(erro.errno, f"Erro no banco de dados ({erro.errno}): {erro.msg}")
+
+    mensagem = MENSAGENS.get(
+        erro.errno,
+        f"Erro no banco de dados ({erro.errno}): {erro.msg}"
+    )
+
+    return mensagem
 
 
 @contextmanager
 def conexao():
-    """Abre a conexão e GARANTE o fechamento."""
+    """Estabelece uma conexão com o banco e garante seu encerramento."""
+
     con = None
+
     try:
         con = mysql.connector.connect(**_config())
         yield con
+
     finally:
         if con is not None and con.is_connected():
             con.close()
@@ -53,14 +69,18 @@ def conexao():
 
 @contextmanager
 def cursor(dictionary: bool = True):
-    """Cursor com commit automático em sucesso e rollback em erro."""
+    """Gerencia o cursor, confirmando ou revertendo as operações."""
+
     with conexao() as con:
         cur = con.cursor(dictionary=dictionary)
+
         try:
             yield cur
             con.commit()
+
         except Error:
             con.rollback()
             raise
+
         finally:
             cur.close()
